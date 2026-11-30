@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[swedish]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+% Notation
+\newcommand{\Rey}{\mathit{Re}}
+\newcommand{\ut}{u_\theta}
+\newcommand{\ur}{u_r}
+\newcommand{\er}{\hat{\boldsymbol e}_r}
+\newcommand{\et}{\hat{\boldsymbol e}_\theta}
+\newcommand{\uvec}{\bar{u}}
+\newcommand{\nvec}{\hat{n}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pd}{\partial}
+\newcommand{\Lop}{L}
+\newcommand{\sql}[1][]{\sqrt{\lambda_{#1}}}
+% Röda kommentarer från originalet
+\newcommand{\rod}[1]{{\color{red!75!black}#1}}
+% Hänvisning till anmärkning i slutet av dokumentet
+\newcommand{\anm}[1]{\textsuperscript{\,\color{blue!60!black}\ref{#1}}}
+
+\title{Sem 3. Lösning\\[0.3em]
+  \large SG1218 Strömningsmekanik, Problem A:\\
+  strömning kring en roterande porös cylinder med insugning}
+\author{Renskrift av handskriven lösning}
+\date{27 november 2026}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Det stationära problemet (tentamensuppgiften)}
+
+\subsection{Radiell hastighet $\ur(r)$}
+
+Skapa en kontrollvolym med radien $r$.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \draw[thick, fill=black!6] (0,0) circle (1.0);
+  \draw[dashed] (0,0) circle (1.9);
+  \draw[->] (0,0) -- (135:1.0) node[midway, above right=-2pt] {$R$};
+  \draw[->] (0,0) -- (22.5:1.9) node[pos=0.76, above left=-2pt] {$r$};
+  \foreach \a in {0,45,...,315} {
+    \draw[->, blue!70!black] (\a:2.75) -- (\a:2.05);
+  }
+  \node[blue!70!black, right] at (2.8,0) {$\ur$};
+\end{tikzpicture}
+\end{center}
+
+Inkompressibilitet ger:
+\[
+  \text{flöde kontrollvolym} = \text{flöde cylinder}.
+\]
+För kontrollvolymen med ytan $S'$ och cylindern med ytan $S$:
+\[
+  \oint_{S'} \uvec\cdot\nvec\,\dd S' = \oint_{S} \uvec\cdot\nvec\,\dd S,
+  \qquad \nvec = \er \;\Rightarrow\; \uvec\cdot\nvec = \ur .
+\]
+Med $\dd S' = r\,\dd\theta$, $\dd S = R\,\dd\theta$ och $\ur(R) = -U$ fås
+\[
+  \ur(r)\cdot 2\pi r = -U\, 2\pi R
+  \quad\Rightarrow\quad
+  \boxed{\ur(r) = -\frac{UR}{r}}
+\]
+
+\subsection{Ekvation för $\ut$}
+
+Från Navier--Stokes ekvationer, $\theta$-komponenten:
+\[
+  \underbrace{\frac{\pd \ut}{\pd t}}_{=\,0}
+  + (\uvec\cdot\nabla)\ut
+  + \frac{\ur\ut}{r}
+  = \underbrace{-\frac{1}{\rho r}\frac{\pd p}{\pd\theta}}_{=\,0}
+  + \nu\Bigl(\nabla^2\ut - \frac{\ut}{r^2}
+  + \underbrace{\frac{2}{r^2}\frac{\pd \ur}{\pd\theta}}_{=\,0}\Bigr),
+\]
+där
+\[
+  (\uvec\cdot\nabla)\ut = \ur\frac{\pd \ut}{\pd r} = -\frac{UR}{r}\frac{\pd \ut}{\pd r},
+  \qquad
+  \frac{\ur\ut}{r} = -\frac{UR\,\ut}{r^2},
+\]
+\[
+  \nabla^2\ut
+  = \frac{1}{r}\frac{\pd}{\pd r}\Bigl(r\frac{\pd\ut}{\pd r}\Bigr)
+  + \underbrace{\frac{1}{r^2}\frac{\pd^2\ut}{\pd\theta^2}}_{=\,0}
+  = \frac{\pd^2\ut}{\pd r^2} + \frac{1}{r}\frac{\pd\ut}{\pd r}.
+\]
+Låt $u = \ut$ och $u' = \dfrac{\pd u}{\pd r}$.
+Då fås
+\[
+  -\frac{UR}{r}\,u' - \frac{UR}{r^2}\,u
+  = \nu\Bigl(u'' + \frac{u'}{r} - \frac{u}{r^2}\Bigr).
+\]
+Dela med $\nu$, där $\dfrac{UR}{\nu} = \Rey$, och multiplicera med $r^2$:
+\[
+  r^2u'' + r(1+\Rey)\,u' + (\Rey-1)\,u = 0 .
+\]
+Detta är en Eulerekvation.
+Ansatsen $u = r^n$ ger
+\[
+  r^n\bigl(n^2 + \Rey\cdot n - (1-\Rey)\bigr) = 0, \qquad r^n \neq 0,
+\]
+\[
+  \Rightarrow\quad n = -1,\quad n = 1-\Rey
+  \quad\Rightarrow\quad
+  u(r) = A\,r^{-1} + B\,r^{1-\Rey}.
+\]
+
+\subsection{Randvillkor och lösning}
+
+Cirkulationen runt en kropp ges av
+\[
+  \Gamma = \oint_C \uvec\cdot\hat{e}_t\,\dd s,
+  \qquad \hat{e}_t = \et,\quad \dd s = r\,\dd\theta
+  \quad\Rightarrow\quad
+  \Gamma = \int_0^{2\pi}\ut\, r\,\dd\theta = 2\pi\,\ut\cdot r .
+\]
+Randvillkor:
+\begin{enumerate}[label=\textcircled{\scriptsize\arabic*}]
+  \item $\Gamma \to 0$ då $r\to\infty$,
+  \item $\ut(R) = \Omega R$.
+\end{enumerate}
+Villkor \textcircled{\scriptsize 1} ger
+\[
+  \lim_{r\to\infty} r\,\ut(r) = \lim_{r\to\infty}\bigl(A + B\,r^{2-\Rey}\bigr) = 0
+  \quad\Rightarrow\quad
+  \text{krav: } \Rey > 2 \text{ och } A = 0
+  \quad\Rightarrow\quad \ut(r) = B\,r^{1-\Rey}.
+\]
+Villkor \textcircled{\scriptsize 2} ger
+\[
+  \ut(R) = \Omega R = B\,R^{1-\Rey}
+  \quad\Rightarrow\quad B = \frac{\Omega}{R^{-\Rey}} = \Omega R^{\Rey},
+\]
+\[
+  \Rightarrow\quad \ut(r) = \Omega R\Bigl(\frac{r}{R}\Bigr)^{1-\Rey}
+  \anm{anm:faktorR}
+\]
+\[
+  \boxed{\uvec(r) = -\frac{UR}{r}\,\er + \Omega R\Bigl(\frac{r}{R}\Bigr)^{1-\Rey}\et}
+\]
+
+% ---------------------------------------------------------------------------
+\section{Tidsberoende ekvation för $\ut$}
+
+Från tidigare: $\ur(r) = -\dfrac{UR}{r}$.
+
+För $\ut$ gäller
+\[
+  \pd_t\ut + \Bigl(\ur\,\pd_r + \frac{1}{r}\ur\Bigr)\ut
+  = \nu\Bigl(\pd_r^2 + \frac{1}{r}\pd_r - \frac{1}{r^2}\Bigr)\ut ,
+\]
+\[
+  \pd_t\ut - \nu\Bigl[\pd_r^2
+  + \underbrace{\Bigl(\frac{1}{r} - \frac{\ur}{\nu}\Bigr)}_{\mathclap{\rod{\frac{1}{r}+\frac{UR}{\nu r}
+      \,=\,\frac{1}{r}(\Rey+1)}}}\pd_r
+  + \underbrace{\Bigl(-\frac{\ur}{\nu r} - \frac{1}{r^2}\Bigr)}_{\mathclap{\rod{\frac{1}{r^2}(\Rey-1)}}}
+  \Bigr]\ut = 0 .
+\]
+Låt $\alpha = \Rey+1$, $\beta = \Rey-1$:
+\[
+  \Rightarrow\quad
+  \pd_t\ut - \nu\Bigl[\pd_r^2 + \alpha\frac{1}{r}\pd_r + \beta\frac{1}{r^2}\Bigr]\ut = 0 .
+\]
+
+% ---------------------------------------------------------------------------
+\section{Nytt problem}
+
+Två cylindrar med små hål.
+Den inre roterar med vinkelhastighet $\Omega(t)$, den yttre är stilla.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \draw[thick] (0,0) circle (2.2);
+  \draw[thick, fill=black!6] (0,0) circle (1.0);
+  \draw[->] (0,0) -- (250:1.0) node[pos=0.55, right=-1pt] {$R_1$};
+  \draw[->] (0,0) -- (202.5:2.2) node[pos=0.74, above=-1pt] {$R_2$};
+  \draw[->, red!75!black, thick] (25:0.8) arc (25:155:0.8);
+  \node[red!75!black] at (90:0.42) {\small $\Omega(t)$};
+  \foreach \a in {0,45,...,315} {
+    \draw[->, blue!70!black] (\a:2.85) -- (\a:1.3);
+  }
+  \node[blue!70!black, right] at (2.9,0) {$\ur(r)$};
+\end{tikzpicture}
+\end{center}
+
+\[
+  \begin{cases}
+    \ur(r) = -\dfrac{UR}{r} \\[1.2em]
+    \pd_t\ut - \nu\underbrace{\Bigl(\pd_r^2 + \alpha\dfrac{1}{r}\pd_r
+      + \beta\dfrac{1}{r^2}\Bigr)}_{\rod{\eqqcolon\,\Lop}}\ut = 0
+      \qquad \rod{(*)}
+  \end{cases}
+\]
+Randvillkor (RV):
+\[
+  \ut(t,R_1) = \Omega(t)R_1, \qquad \ut(t,R_2) = 0 \qquad \rod{(R_2 > R_1)}.
+\]
+Något begynnelsevillkor (BV), ej bestämt ännu.\anm{anm:BV}
+
+% ---------------------------------------------------------------------------
+\section{Lösning}
+
+\subsection{Homogena randvillkor}
+
+Låt
+\[
+  \begin{cases}
+    u(t,r) = \ut(t,r) - w(t,r) \\
+    u(t,R_1) = u(t,R_2) = 0
+  \end{cases}
+  \quad\Rightarrow\quad
+  w(t,R_1) = \Omega(t)R_1,\qquad w(t,R_2) = 0 .
+\]
+Studera polynom:
+\begin{align*}
+  \Lop\, r^m &= m(m-1)\,r^{m-2} + \alpha m\,r^{m-2} + \beta\,r^{m-2} \\
+             &= r^{m-2}\bigl(m^2 + (\alpha-1)m + \beta\bigr) \\
+             &= r^{m-2}\bigl[m^2 + \Rey\, m + (\Rey-1)\bigr],
+\end{align*}
+\[
+  \Lop\, r^m = 0
+  \quad\Rightarrow\quad
+  m = m_\pm = -\frac{\Rey}{2} \pm \frac{1}{2}
+  \underbrace{\sqrt{\Rey^2 - 4\Rey + 4}}_{\mathclap{\rod{=\,0 \text{ för } \Rey=2,\;\; >0\;\;\forall\,\Rey\neq 2}}}
+  \anm{anm:diskriminant}
+\]
+Välj
+\[
+  w(t,r) = a\bigl(r^{m_+} + b\,r^{m_-}\bigr)\,\Omega(t).
+\]
+Randvillkoren ger
+\begin{align*}
+  w(R_2) = 0 &\quad\Rightarrow\quad R_2^{m_+} + b\,R_2^{m_-} = 0
+              \quad\Rightarrow\quad b = -R_2^{(m_+ - m_-)}, \\
+  w(R_1) = R_1\Omega(t) &\quad\Rightarrow\quad
+              \boxed{a = \frac{R_1}{R_1^{m_+} + b\,R_1^{m_-}}}
+\end{align*}
+Alltså
+\[
+  w(t,r) = \Omega(t)\,a\bigl(r^{m_+} + b\,r^{m_-}\bigr),
+\]
+\begin{align*}
+  \Rightarrow\quad \pd_t u - \nu\Lop u
+  &= \pd_t\ut - \nu\Lop\ut - \pd_t w + \nu\Lop w \\
+  &= -\Omega'(t)\,a\bigl(r^{m_+} + b\,r^{m_-}\bigr).
+\end{align*}
+
+Nytt system:
+\[
+  \begin{cases}
+    \pd_t u(t,r) - \nu\Lop u(t,r) = -\Omega'(t)\,
+      \underbrace{a\bigl(r^{m_+} + b\,r^{m_-}\bigr)}_{\rod{\eqqcolon\,p(r)}} \\[1.6em]
+    u(t,R_1) = u(t,R_2) = 0
+  \end{cases}
+\]
+
+\subsection{Egenfunktioner till $\Lop$}
+
+\rod{(Detta avsnitt är i originalet markerat \emph{ChatGPT}.)}\anm{anm:chatgpt}
+
+\begin{align*}
+  \Lop f &= -\lambda f \\
+  f'' + \frac{\alpha}{r}f' + \frac{\beta}{r^2}f &= -\lambda f \\
+  f'' + \frac{\alpha}{r}f' + \Bigl(\frac{\beta}{r^2} + \lambda\Bigr)f &= 0 \\
+  r^2f'' + \alpha r f' + (\beta + \lambda r^2)f &= 0
+\end{align*}
+Låt $x = \sql\, r$ och $f(r) = y(x)$:
+\begin{align*}
+  \Rightarrow\quad \lambda r^2y'' + \alpha\sql\, r\,y' + (\beta + \lambda r^2)\,y &= 0 \\
+  x^2y'' + \alpha x\,y' + (x^2 + \beta)\,y &= 0
+\end{align*}
+Sätt $y(x) = x^m z(x)$.
+Då fås\anm{anm:mellansteg}
+\[
+  x^2z'' + (2m+\alpha)\,x\,z' + \bigl(x^2 + m^2 + (\alpha-1)m + \beta\bigr)z = 0,
+\]
+och med valet $m = \dfrac{1-\alpha}{2} = -\dfrac{\Rey}{2}$ blir detta Bessels ekvation
+\[
+  \Rightarrow\quad x^2z'' + x\,z' + (x^2 - \kappa^2)\,z = 0 ,
+\]
+där\anm{anm:kappa}
+\[
+  \kappa = \sqrt{\frac{(1-\alpha)^2}{4} - \beta}
+  = \boxed{\sqrt{\frac{\Rey^2}{4} - \Rey + 1}}
+  \qquad \rod{\text{Samma som ovan, } =0 \text{ när } \Rey=2,\;\; >0 \text{ annars.}}
+\]
+{\color{blue!70!black}OBS! $m_\pm = -\dfrac{\Rey}{2} \pm \kappa$.}
+
+\[
+  \Rightarrow\quad
+  f(r) = r^{-\frac{\Rey}{2}}\Bigl[C_1 J_\kappa(\sql\, r) + C_2 Y_\kappa(\sql\, r)\Bigr]
+  \anm{anm:Y}
+\]
+
+RV: $f(R_1) = f(R_2) = 0$, \quad $2\pi f(r)\,r \to 0$ när $r\to\infty$
+\rod{$\;\Rightarrow\; \Rey > 2$}.\anm{anm:Re2}
+
+\underline{OBS!} Tillåter singularitet i origo då lösningen endast är giltig på $r > R_1$.
+
+\begin{align*}
+  &\Rightarrow\quad C_1 J_\kappa(\sql\, R_1) + C_2 Y_\kappa(\sql\, R_1) = 0
+  \quad\Rightarrow\quad
+  \frac{C_2}{C_1} = -\frac{J_\kappa(\sql\, R_1)}{Y_\kappa(\sql\, R_1)}, \\[0.4em]
+  &\phantom{\Rightarrow\quad} C_1 J_\kappa(\sql\, R_2) + C_2 Y_\kappa(\sql\, R_2) = 0 \\[0.4em]
+  &\Rightarrow\quad J_\kappa(\sql\, R_1)\,Y_\kappa(\sql\, R_2)
+      - J_\kappa(\sql\, R_2)\,Y_\kappa(\sql\, R_1) = 0 .
+\end{align*}
+Detta kräver numeriska metoder.
+Låt lösningarna vara $\lambda = \lambda_1, \lambda_2, \ldots$
+\[
+  \Rightarrow\quad
+  f_n(r) = r^{-\frac{\Rey}{2}}\Bigl[J_\kappa(\sql[n]\, r) + a_n Y_\kappa(\sql[n]\, r)\Bigr],
+  \qquad\text{där}\quad
+  \boxed{a_n = -\frac{J_\kappa(\sql[n]\, R_1)}{Y_\kappa(\sql[n]\, R_1)}}
+\]
+
+\subsection{Fouriers metod}
+
+\[
+  \pd_t u - \nu\Lop u = -p(r)\,\Omega'(t) \anm{anm:tecken}
+\]
+Låt
+\[
+  u = \sum_n g_n(t)\,f_n(r), \qquad\text{där $f_n$ är egenfunktion till $\Lop$,}
+\]
+\[
+  \Rightarrow\quad
+  \sum_n \bigl[g_n'(t)\,f_n(r) + \nu\lambda_n\,g_n(t)\,f_n(r)\bigr]
+  = \sum_n c_n(t)\,f_n(r) = -p(r)\,\Omega'(t).
+\]
+Vi har att
+\[
+  c_n = \bigl\langle f_n,\, -p\,\Omega'(t)\bigr\rangle
+  = \frac{\displaystyle\int_{R_1}^{R_2} r^{\alpha+m}
+      \Bigl(J_\kappa(\sql[n]\, r) + a_n Y_\kappa(\sql[n]\, r)\Bigr)
+      \bigl(-p(r)\,\Omega'(t)\bigr)\,\dd r}
+     {\displaystyle\int_{R_1}^{R_2} r^{\alpha+2m}
+      \Bigl(J_\kappa(\sql[n]\, r) + a_n Y_\kappa(\sql[n]\, r)\Bigr)^{2}\,\dd r}
+  \anm{anm:kvadrat}
+\]
+\rod{där $m = -\dfrac{\Rey}{2}$, så att
+$\alpha + m = \Rey + 1 - \dfrac{\Rey}{2} = 1 + \dfrac{\Rey}{2}$
+och $\alpha + 2m = 1$.}
+\begin{align*}
+  &\Rightarrow\quad g_n' + \nu\lambda_n\,g_n = c_n(t) \\
+  &\Rightarrow\quad g_n(t) = e^{-\nu\lambda_n t}
+      \Bigl[g_n(0) + \int_0^t c_n(s)\,e^{\nu\lambda_n s}\,\dd s\Bigr]
+\end{align*}
+\[
+  \Rightarrow\quad
+  \boxed{\ut(t,r) = \Omega(t)\,p(r)
+    + \sum_n g_n(t)\,r^{-\frac{\Rey}{2}}
+      \Bigl[J_\kappa(\sql[n]\, r) + a_n Y_\kappa(\sql[n]\, r)\Bigr]}
+  \anm{anm:slutformel}
+\]
+
+% ---------------------------------------------------------------------------
+\section*{Anmärkningar till renskriften}
+\addcontentsline{toc}{section}{Anmärkningar till renskriften}
+
+Renskriften följer den handskrivna lösningen steg för steg.
+På följande ställen avviker den från originalet, eller förtydligar det.
+Alla punkter är kontrollerade mot simuleringen i \texttt{simulation/}.
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.4em]
+  \item \label{anm:faktorR}
+    I originalet står $\ut(r) = \Omega\,(r/R)^{1-\Rey}$.
+    Faktorn $R$ har fallit bort: $B\,r^{1-\Rey} = \Omega R^{\Rey} r^{1-\Rey} = \Omega R\,(r/R)^{1-\Rey}$, vilket också uppfyller $\ut(R) = \Omega R$.
+
+  \item \label{anm:BV}
+    I simuleringen används att fluiden är i vila vid $t = 0$, det vill säga $\ut(0,r) = 0$.
+    Det ger $g_n(0) = -\Omega(0)\,P_n$ med $P_n$ enligt \eqref{eq:Pn} nedan.
+    I problemet med två cylindrar tolkas $R$ i $\ur = -UR/r$ som $R_1$, så att $U$ är insugningshastigheten vid den inre cylindern och $\Rey = UR_1/\nu$.
+
+  \item \label{anm:diskriminant}
+    Den röda kommentaren i originalet lyder \emph{``$=0$ för $\Rey=0$, $>0$ $\forall\,\Rey\neq0$''}.
+    Eftersom $\Rey^2-4\Rey+4 = (\Rey-2)^2$ är uttrycket noll för $\Rey = 2$, vilket också är vad som står längre fram i originalet.
+    Rötterna är alltså $m_\pm = -\tfrac{\Rey}{2}\pm\tfrac{|\Rey-2|}{2}$, det vill säga $-1$ och $1-\Rey$, samma exponenter som i det stationära problemet.
+    För $\Rey = 2$ sammanfaller rötterna ($m_+ = m_- = -1$) och ansatsen för $w$ måste ersättas med
+    \[
+      p(r) = \frac{R_1^2}{r}\,\frac{\ln(R_2/r)}{\ln(R_2/R_1)} .
+    \]
+
+  \item \label{anm:chatgpt}
+    Härledningen är kontrollerad, både för hand (se nästa punkt) och numeriskt: egenfunktionerna uppfyller $\Lop f_n = -\lambda_n f_n$ och randvillkoren till maskinnoggrannhet.
+
+  \item \label{anm:mellansteg}
+    Originalet hoppar över detta steg (markerat med tre punkter).
+    Mellanräkningen är tillagd här.
+    Med $m = (1-\alpha)/2$ fås $m^2 + (\alpha-1)m + \beta = \beta - (1-\alpha)^2/4 = -\kappa^2$.
+    I originalet står också $(x^2-\nu^2)\,x$ i Bessels ekvation, där det ska vara $(x^2-\kappa^2)\,z$.
+
+  \item \label{anm:kappa}
+    Besselfunktionernas ordning betecknas här $\kappa$ för att inte förväxlas med den kinematiska viskositeten $\nu$.
+    Det gäller att $\kappa = |\Rey-2|/2$.
+
+  \item \label{anm:Y}
+    Den andra lösningen till Bessels ekvation är Besselfunktionen av andra slaget, $Y_\kappa$ (Neumannfunktionen).
+    Tecknet i originalet kan läsas som $I_\kappa$, men den modifierade Besselfunktionen $I_\kappa$ löser inte denna ekvation.
+
+  \item \label{anm:Re2}
+    Villkoret $\Rey > 2$ kommer från cirkulationsvillkoret i oändligheten.
+    I området mellan två cylindrar, $R_1 \le r \le R_2$, behövs det inte: randvillkoren $f(R_1) = f(R_2) = 0$ räcker, och lösningen gäller för alla $\Rey \ge 0$.
+    För $\Rey = 0$ återfås klassisk Couetteströmning mellan två cylindrar.
+
+  \item \label{anm:tecken}
+    I originalet står här $\pd_t u + \nu\Lop u = 0$.
+    Det ska vara det inhomogena systemet från avsnitt 4.1, med minustecken framför $\nu\Lop$.
+    Raden efter är riktig som den står, eftersom $\Lop f_n = -\lambda_n f_n$.
+
+  \item \label{anm:kvadrat}
+    I originalets nämnare saknas kvadraten på egenfunktionen.
+    Skalärprodukten är den som gör $\Lop$ självadjungerad, $\langle f, g\rangle = \int_{R_1}^{R_2} f g\, r^{\alpha}\,\dd r$, och $c_n = \langle f_n, -p\,\Omega'\rangle / \langle f_n, f_n\rangle$.
+
+    Båda integralerna kan räknas ut exakt, vilket används i simuleringen.
+    Skriv $f_n(r) = r^{-\Rey/2}Z_n(r)$ med $Z_n(r) = J_\kappa(\sql[n]\,r) + a_n Y_\kappa(\sql[n]\,r)$.
+    Eftersom $Z_n(R_1) = Z_n(R_2) = 0$ gäller
+    \[
+      \langle f_n, f_n\rangle = \int_{R_1}^{R_2} r\,Z_n^2\,\dd r
+      = \frac{1}{2\lambda_n}\Bigl[R_2^2\,Z_n'(R_2)^2 - R_1^2\,Z_n'(R_1)^2\Bigr],
+    \]
+    och eftersom $\Lop p = 0$, $p(R_1) = R_1$ och $p(R_2) = 0$ ger Greens formel
+    \[
+      \langle f_n, p\rangle = \frac{R_1^{\alpha+1}\,f_n'(R_1)}{\lambda_n}
+      = \frac{R_1^{\,2+\Rey/2}\,Z_n'(R_1)}{\lambda_n}.
+    \]
+    Därmed är $c_n(t) = -\Omega'(t)\,P_n$ med
+    \begin{equation}\label{eq:Pn}
+      P_n = \frac{\langle f_n, p\rangle}{\langle f_n, f_n\rangle}
+      = \frac{2\,R_1^{\,2+\Rey/2}\,Z_n'(R_1)}{R_2^2\,Z_n'(R_2)^2 - R_1^2\,Z_n'(R_1)^2}.
+    \end{equation}
+
+  \item \label{anm:slutformel}
+    I originalet står $-\Omega(t)\,p(r)$ i slutformeln.
+    Eftersom $\ut = u + w$ och $w = \Omega(t)\,p(r)$ ska tecknet vara plus.
+    Med fluiden i vila vid $t=0$ blir koefficienterna
+    \[
+      g_n(t) = -P_n\Bigl[\Omega(0)\,e^{-\nu\lambda_n t}
+        + \int_0^t \Omega'(s)\,e^{-\nu\lambda_n (t-s)}\,\dd s\Bigr],
+    \]
+    och när $t\to\infty$ med konstant $\Omega$ går $g_n \to 0$, så att $\ut \to \Omega\,p(r)$.
+\end{enumerate}
+
+\end{document}
